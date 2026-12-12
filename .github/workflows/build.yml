@@ -1,0 +1,79 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Nur Standard-Runner (in öffentlichen Repos kostenlos). Keine Larger Runner!
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode-Version
+        run: xcodebuild -version
+
+      - name: XcodeGen installieren
+        run: brew install xcodegen
+
+      - name: Projekt erzeugen
+        run: xcodegen generate
+
+      - name: Simulator wählen
+        run: |
+          SIM_ID=$(python3 Tools/ci/pick_simulator.py)
+          echo "SIM_ID=$SIM_ID" >> "$GITHUB_ENV"
+
+      - name: Tests (Unit + UI)
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Planxes.xcodeproj -scheme Planxes \
+            -destination "id=$SIM_ID" \
+            -resultBundlePath build/TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO -quiet
+
+      - name: Screenshots exportieren
+        if: always()
+        run: |
+          mkdir -p build/screenshots
+          xcrun xcresulttool export attachments --path build/TestResults.xcresult --output-path build/screenshots || true
+
+      - name: Screenshots hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: build/screenshots
+          retention-days: 5
+          if-no-files-found: ignore
+
+      - name: Gerät-Build (unsigniert)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Planxes.xcodeproj -scheme Planxes \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO -quiet
+
+      - name: IPA packen (Ad-hoc-Signatur mit Entitlements für Sideloadly)
+        run: Tools/ci/package_ipa.sh build/dd/Build/Products/Release-iphoneos/Planxes.app build/Planxes.ipa
+
+      - name: IPA hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Planxes-ipa
+          path: build/Planxes.ipa
+          retention-days: 7

@@ -1,0 +1,25 @@
+# Xcode / Build
+build/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+*.ipa
+*.xcresult
+
+# Lokale 3D-Arbeit (bleibt auf dem PC, nie ins Repo)
+Assets3D/
+Renders/
+*.blend1
+*.blend
+
+# System
+.DS_Store
+Thumbs.db
+
+# Persönliches / Geheimes (Repo ist öffentlich)
+CLAUDE.md
+STATUS.md
+*.mobileprovision
+*.p12
+.env
+.claude/settings.local.json

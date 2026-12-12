@@ -1,0 +1,77 @@
+name: Planxes
+options:
+  bundleIdPrefix: com.planxes
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: de
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Planxes:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Planxes
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Dark
+        NSSupportsLiveActivities: true
+        NSHealthShareUsageDescription: Planxes liest dein Körpergewicht, um relative Kraft und dein Proteinziel zu berechnen.
+        NSHealthUpdateUsageDescription: Planxes speichert deine Trainings und dein Protein in Apple Health.
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: App/Planxes.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.planxes.app
+    dependencies:
+      - target: PlanxesWidgets
+  PlanxesWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [Widgets, Shared]
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Planxes Widgets
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widgets/PlanxesWidgets.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.planxes.app.widgets
+  PlanxesTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests/Unit]
+    dependencies:
+      - target: Planxes
+  PlanxesUITests:
+    type: bundle.ui-test
+    platform: iOS
+    sources: [Tests/UI]
+    dependencies:
+      - target: Planxes
+schemes:
+  Planxes:
+    build:
+      targets:
+        Planxes: all
+    test:
+      gatherCoverageData: false
+      targets: [PlanxesTests, PlanxesUITests]
