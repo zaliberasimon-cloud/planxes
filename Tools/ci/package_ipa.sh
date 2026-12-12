@@ -13,7 +13,12 @@ for APPEX in "$APP"/PlugIns/*.appex; do
 done
 codesign --force --sign - --timestamp=none \
   --entitlements "$ROOT/App/Planxes.entitlements" "$APP"
-codesign -d --entitlements - "$APP" || true
+ENT="$(codesign -d --entitlements - --xml "$APP" 2>/dev/null || true)"
+echo "$ENT"
+if ! grep -q "com.apple.developer.healthkit" <<<"$ENT" || ! grep -q "group.com.planxes.app" <<<"$ENT"; then
+  echo "::error::Entitlements fehlen in der Signatur" >&2
+  exit 1
+fi
 
 WORK="$(mktemp -d)"
 mkdir -p "$WORK/Payload"

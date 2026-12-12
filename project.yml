@@ -33,6 +33,10 @@ targets:
         ITSAppUsesNonExemptEncryption: false
     entitlements:
       path: App/Planxes.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        com.apple.security.application-groups: [group.com.planxes.app]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.planxes.app
@@ -52,6 +56,8 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
       path: Widgets/PlanxesWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.planxes.app]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.planxes.app.widgets
