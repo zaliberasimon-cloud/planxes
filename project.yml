@@ -62,7 +62,7 @@ targets:
     dependencies:
       - target: Planxes
   PlanxesUITests:
-    type: bundle.ui-test
+    type: bundle.ui-testing
     platform: iOS
     sources: [Tests/UI]
     dependencies:
