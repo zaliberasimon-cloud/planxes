@@ -15,7 +15,7 @@ targets:
   Planxes:
     type: application
     platform: iOS
-    sources: [App, Shared]
+    sources: [App, Shared, Domain, Data]
     info:
       path: App/Info.plist
       properties:
