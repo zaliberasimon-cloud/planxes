@@ -97,7 +97,7 @@ struct PXSecondaryButton: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let systemImage { Image(systemName: systemImage).font(.system(size: 13, weight: .semibold)) }
-                Text(title).font(.system(size: 15, weight: .semibold))
+                Text(title).font(.system(size: 15, weight: .semibold)).lineLimit(1).fixedSize()
             }
             .foregroundStyle(PX.textPrimary)
             .padding(.horizontal, 14)
