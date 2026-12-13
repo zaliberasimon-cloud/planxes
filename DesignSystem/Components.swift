@@ -197,6 +197,7 @@ struct CheckDot: View {
             }
         }
         .frame(width: size, height: size)
+        .contentShape(Circle()) // ganze Fläche antippbar, nicht nur der Rand
         .accessibilityLabel(done ? "Erledigt" : "Offen")
     }
 }
