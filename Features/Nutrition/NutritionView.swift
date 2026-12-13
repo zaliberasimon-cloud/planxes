@@ -102,7 +102,7 @@ struct NutritionDayContent: View {
             .frame(height: 10)
             HStack(spacing: 8) {
                 ForEach([250, 500], id: \.self) { amount in
-                    PXSecondaryButton(title: "+\(amount) ml", systemImage: "plus") { addWater(amount) }
+                    PXSecondaryButton(title: "\(amount) ml", systemImage: "plus") { addWater(amount) }
                 }
                 Spacer()
                 if let last = water.last {
@@ -225,9 +225,11 @@ struct MacroBar: View {
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(PX.elevated)
-                    Capsule().fill(tint)
-                        .frame(width: proxy.size.width * (goal > 0 ? DayScore.ratio(value, goal: goal) : (value > 0 ? 1 : 0)))
-                        .opacity(goal > 0 ? 1 : 0.35)
+                    if goal > 0 {
+                        Capsule().fill(tint).frame(width: proxy.size.width * DayScore.ratio(value, goal: goal))
+                    } else {
+                        Capsule().fill(tint.opacity(0.5)).frame(width: 18) // ohne Ziel nur Farbmarke
+                    }
                 }
             }
             .frame(height: 5)

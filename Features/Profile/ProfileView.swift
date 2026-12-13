@@ -8,6 +8,9 @@ struct ProfileView: View {
     @AppStorage("px.goal.protein") private var proteinGoal = 160.0
     @AppStorage("px.goal.water") private var waterGoal = 3000.0
     @AppStorage("px.goal.sleep") private var sleepGoal = 8.0
+    @AppStorage("px.goal.kcal") private var kcalGoal = 0.0
+    @AppStorage("px.goal.carbs") private var carbsGoal = 0.0
+    @AppStorage("px.goal.fat") private var fatGoal = 0.0
     private let profile = ProvisioningProfile.current()
     private let health = HealthService.shared
 
@@ -77,6 +80,16 @@ struct ProfileView: View {
             }
             Stepper(value: $sleepGoal, in: 5...10, step: 0.5) {
                 goalLabel("Schlaf", "\(sleepGoal.formatted()) h")
+            }
+            Text("Optional – 0 = ohne Ziel").font(.system(size: 12)).foregroundStyle(PX.textTertiary)
+            Stepper(value: $kcalGoal, in: 0...5000, step: 50) {
+                goalLabel("Kalorien", kcalGoal > 0 ? "\(Int(kcalGoal)) kcal" : "–")
+            }
+            Stepper(value: $carbsGoal, in: 0...600, step: 10) {
+                goalLabel("Kohlenhydrate", carbsGoal > 0 ? "\(Int(carbsGoal)) g" : "–")
+            }
+            Stepper(value: $fatGoal, in: 0...250, step: 5) {
+                goalLabel("Fett", fatGoal > 0 ? "\(Int(fatGoal)) g" : "–")
             }
         }
         .pxCard()

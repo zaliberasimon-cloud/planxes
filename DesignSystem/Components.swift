@@ -342,12 +342,16 @@ struct PXHeroImage: View {
             .resizable()
             .scaledToFill()
             .saturation(0)
+            .brightness(-0.14)
+            .contrast(1.25)
             .frame(height: height)
             .frame(maxWidth: .infinity)
             .clipped()
             .overlay {
                 // Ränder ins Dunkle auslaufen lassen, damit das Bild mit dem Hintergrund verschmilzt
-                LinearGradient(colors: [PX.canvas.opacity(0.0), PX.canvas.opacity(0.75)], startPoint: .center, endPoint: .bottom)
+                LinearGradient(stops: [.init(color: PX.canvas.opacity(0.55), location: 0), .init(color: .clear, location: 0.35),
+                                       .init(color: .clear, location: 0.55), .init(color: PX.canvas.opacity(0.85), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
             }
             .clipShape(RoundedRectangle(cornerRadius: framed ? 22 : 0, style: .continuous))
             .overlay {
