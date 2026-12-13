@@ -42,8 +42,13 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(complete.waitForExistence(timeout: 5))
         sleep(2) // Einblend-Animation abwarten
         shot("04-Workout")
-        complete.tap()
-        XCTAssertTrue(app.buttons["rest.expand"].waitForExistence(timeout: 8))
+        // Simulator verschluckt gelegentlich den ersten Tap nach dem Einblenden → bis zu 3 Versuche
+        let rest = app.buttons["rest.expand"]
+        for _ in 0..<3 where !rest.exists {
+            complete.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            _ = rest.waitForExistence(timeout: 4)
+        }
+        XCTAssertTrue(rest.waitForExistence(timeout: 4))
         shot("05-Pause")
         app.buttons["rest.expand"].tap()
         sleep(1)
