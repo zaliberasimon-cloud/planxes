@@ -45,7 +45,7 @@ struct AddFoodView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                ScreenHeader(title: "Essen erfassen") {
+                ScreenHeader(title: "Essen erfassen", titleInset: 96) {
                     Button("Abbrechen") { dismiss() }.foregroundStyle(PX.textSecondary)
                 } trailing: {
                     Button("Sichern") { save() }

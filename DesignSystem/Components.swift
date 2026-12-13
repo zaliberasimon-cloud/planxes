@@ -233,6 +233,8 @@ struct StatTile: View {
 
 struct ScreenHeader<Leading: View, Trailing: View>: View {
     let title: String
+    /// Platz links/rechts für die Knöpfe; bei Text-Knöpfen („Abbrechen“) größer wählen.
+    var titleInset: CGFloat = 52
     @ViewBuilder var leading: Leading
     @ViewBuilder var trailing: Trailing
 
@@ -242,8 +244,8 @@ struct ScreenHeader<Leading: View, Trailing: View>: View {
                 .font(PXFont.display(24))
                 .foregroundStyle(PX.textPrimary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.horizontal, 52)
+                .minimumScaleFactor(0.5)
+                .padding(.horizontal, titleInset)
             HStack {
                 leading.frame(minWidth: 40, alignment: .leading)
                 Spacer()

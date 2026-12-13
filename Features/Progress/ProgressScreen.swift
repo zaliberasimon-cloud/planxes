@@ -243,7 +243,7 @@ struct AddMeasurementView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            ScreenHeader(title: "Messung") {
+            ScreenHeader(title: "Messung", titleInset: 96) {
                 Button("Abbrechen") { dismiss() }.foregroundStyle(PX.textSecondary)
             } trailing: {
                 Button("Sichern") { save() }
