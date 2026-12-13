@@ -194,12 +194,6 @@ struct HomeDayContent: View {
             let active = WorkoutService.activeSession(context)
             VStack(alignment: .leading, spacing: 0) {
                 ZStack(alignment: .trailing) {
-                    Image(systemName: planDay.isRestDay ? "moon.stars" : ExerciseSymbols.symbol(for: planDay.sortedItems.first?.exerciseID ?? ""))
-                        .font(.system(size: 120, weight: .ultraLight))
-                        .foregroundStyle(LinearGradient(colors: [PX.textPrimary.opacity(0.55), PX.textPrimary.opacity(0.05)],
-                                                        startPoint: .topTrailing, endPoint: .bottomLeading))
-                        .offset(x: 18, y: 8)
-                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 6) {
                         Text(Calendar.current.isDateInToday(day) ? "Heute" : day.formatted(.dateTime.weekday(.wide)))
                             .font(.system(size: 13))
@@ -220,10 +214,26 @@ struct HomeDayContent: View {
                             .accessibilityIdentifier("home.start")
                         }
                     }
+                    .padding(.trailing, 96)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
+            .frame(minHeight: 150)
             .pxCard(padding: 18, radius: 22, highlighted: !planDay.isRestDay)
+            .overlay(alignment: .trailing) {
+                Image("card_today")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 180)
+                    .frame(maxHeight: .infinity)
+                    .clipped()
+                    .saturation(0)
+                    .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black.opacity(0.9), location: 0.45),
+                                                 .init(color: .black, location: 1)], startPoint: .leading, endPoint: .trailing))
+                    .opacity(planDay.isRestDay ? 0.35 : 0.95)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
     }

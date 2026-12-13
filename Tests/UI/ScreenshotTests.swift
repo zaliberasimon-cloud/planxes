@@ -69,4 +69,31 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Tagesziele"].waitForExistence(timeout: 5))
         shot("10-Profil")
     }
+
+    func testNutritionFlows() {
+        XCTAssertTrue(app.staticTexts["PLANXES"].waitForExistence(timeout: 15))
+        tab("nutrition")
+        XCTAssertTrue(app.buttons["food.add"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        shot("11-Ernaehrung-unten")
+
+        app.swipeDown()
+        app.buttons["supplements.manage"].tap()
+        XCTAssertTrue(app.staticTexts["Supplements"].waitForExistence(timeout: 5))
+        shot("12-Supplements")
+        app.buttons["Vitamin D3"].tap()
+        XCTAssertTrue(app.buttons["supplement.save"].waitForExistence(timeout: 5))
+        shot("13-Supplement-Editor")
+        app.buttons["supplement.save"].tap()
+        app.buttons["Fertig"].tap()
+
+        XCTAssertTrue(app.buttons["food.add"].waitForExistence(timeout: 5))
+        app.buttons["food.add"].tap()
+        let field = app.descendants(matching: .any)["food.text"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("200 g Hähnchen, Reis und 1 Skyr")
+        XCTAssertTrue(app.buttons["food.save"].isEnabled)
+        shot("14-Essen-Text")
+    }
 }

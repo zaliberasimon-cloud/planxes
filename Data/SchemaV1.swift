@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 
+/// Version 1 des Datenmodells (ausgeliefert in 0.2.0 – EINGEFROREN, nie mehr ändern).
 /// Version 1 des Datenmodells. Neue Felder/Modelle → SchemaV2 + Migrationsstufe, nie V1 nachträglich ändern.
 /// Aufzählungen werden als Rohwert-Strings gespeichert, damit Migrationen robust bleiben.
 enum SchemaV1: VersionedSchema {
@@ -213,16 +214,3 @@ enum WorkoutStatus: String, Codable, Sendable {
     case active, paused, finished, discarded
 }
 
-typealias PlanDay = SchemaV1.PlanDay
-typealias PlanItem = SchemaV1.PlanItem
-typealias WorkoutSession = SchemaV1.WorkoutSession
-typealias SessionExercise = SchemaV1.SessionExercise
-typealias SetLog = SchemaV1.SetLog
-typealias BodyMetric = SchemaV1.BodyMetric
-typealias WaterLog = SchemaV1.WaterLog
-typealias FoodLog = SchemaV1.FoodLog
-
-enum PlanxesMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self] }
-    static var stages: [MigrationStage] { [] }
-}

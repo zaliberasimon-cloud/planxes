@@ -31,6 +31,7 @@ struct ProgressScreen: View {
                         .accessibilityIdentifier("progress.add")
                 }
                 PXSegmented(selection: $period, options: ProgressPeriod.allCases.map { ($0, $0.label) })
+                PXHeroImage(name: "hero_progress", height: 150)
                 summaryCard
                 metricTiles
                 weightChart

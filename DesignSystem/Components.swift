@@ -328,3 +328,33 @@ enum ExerciseSymbols {
         }
     }
 }
+
+// MARK: - Foto-Header (eigene Blender-Renderings, Tools/render/heroes.py)
+
+struct PXHeroImage: View {
+    let name: String
+    var height: CGFloat = 170
+    /// Mit eigener Rundung und Haarlinie; `false`, wenn der Aufrufer selbst rahmt.
+    var framed = true
+
+    var body: some View {
+        Image(name)
+            .resizable()
+            .scaledToFill()
+            .saturation(0)
+            .frame(height: height)
+            .frame(maxWidth: .infinity)
+            .clipped()
+            .overlay {
+                // Ränder ins Dunkle auslaufen lassen, damit das Bild mit dem Hintergrund verschmilzt
+                LinearGradient(colors: [PX.canvas.opacity(0.0), PX.canvas.opacity(0.75)], startPoint: .center, endPoint: .bottom)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: framed ? 22 : 0, style: .continuous))
+            .overlay {
+                if framed {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(PX.stroke, lineWidth: 0.75)
+                }
+            }
+            .accessibilityHidden(true)
+    }
+}

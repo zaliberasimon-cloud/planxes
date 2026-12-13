@@ -3,9 +3,17 @@ import SwiftData
 
 /// Erzeugt den Datencontainer und legt beim ersten Start den Wochenplan an.
 enum PlanxesStore {
-    static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: SchemaV1.self)
-        let configuration = ModelConfiguration("Planxes", schema: schema, isStoredInMemoryOnly: inMemory)
+    /// Für Stellen ohne SwiftUI-Umgebung (z. B. Mitteilungs-Aktionen).
+    @MainActor static var shared: ModelContainer?
+
+    static func makeContainer(inMemory: Bool = false, url: URL? = nil) throws -> ModelContainer {
+        let schema = Schema(versionedSchema: SchemaV2.self)
+        let configuration: ModelConfiguration
+        if let url {
+            configuration = ModelConfiguration(schema: schema, url: url)
+        } else {
+            configuration = ModelConfiguration("Planxes", schema: schema, isStoredInMemoryOnly: inMemory)
+        }
         let container = try ModelContainer(for: schema, migrationPlan: PlanxesMigrationPlan.self, configurations: configuration)
         try seedIfNeeded(ModelContext(container))
         return container

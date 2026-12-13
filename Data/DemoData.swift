@@ -13,8 +13,16 @@ enum DemoData {
                                       muscleKg: 34.1 + Double(offset) * 0.05))
         }
         context.insert(WaterLog(date: now, ml: 1500))
-        context.insert(FoodLog(date: now, name: "Skyr mit Haferflocken", proteinG: 38, kcal: 420, isEstimate: false))
-        context.insert(FoodLog(date: now, name: "Hähnchen mit Reis", proteinG: 52, kcal: 690, isEstimate: true))
+        context.insert(FoodLog(date: now, name: "Skyr mit Haferflocken", proteinG: 38, kcal: 420, isEstimate: false,
+                               carbsG: 52, fatG: 7, grams: 310, source: "text"))
+        context.insert(FoodLog(date: now, name: "Hähnchen mit Reis", proteinG: 52, kcal: 690, isEstimate: true,
+                               carbsG: 74, fatG: 9, grams: 400, source: "photo"))
+        let creatine = Supplement(name: "Kreatin", dose: "5 g", times: [480], order: 0)
+        context.insert(creatine)
+        context.insert(Supplement(name: "Omega-3", dose: "2 Kapseln", times: [780], order: 1))
+        context.insert(Supplement(name: "Magnesium", dose: "300 mg", times: [1260], order: 2))
+        context.insert(Supplement(name: "Zink", dose: "10 mg", times: [1260], order: 3))
+        context.insert(SupplementIntake(date: now, supplementID: creatine.id, name: creatine.name, slot: 480))
 
         if let monday = try? context.fetch(FetchDescriptor<PlanDay>(predicate: #Predicate { $0.weekday == 1 })).first,
            let lastWeek = calendar.date(byAdding: .day, value: -7, to: now) {

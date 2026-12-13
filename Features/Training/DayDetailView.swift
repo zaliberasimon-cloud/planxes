@@ -69,26 +69,22 @@ struct DayDetailView: View {
 
     private var hero: some View {
         ZStack {
-            LinearGradient(colors: [PX.elevated, PX.canvas], startPoint: .top, endPoint: .bottom)
-            Image(systemName: ExerciseSymbols.symbol(for: day.sortedItems.first?.exerciseID ?? ""))
-                .font(.system(size: 110, weight: .ultraLight))
-                .foregroundStyle(LinearGradient(colors: [PX.textPrimary.opacity(0.7), PX.textPrimary.opacity(0.08)],
-                                                startPoint: .top, endPoint: .bottom))
+            PXHeroImage(name: "hero_dumbbell", height: 190, framed: false)
             VStack {
                 Spacer()
                 HStack {
                     Text(PlanText.muscles(for: day.sortedItems.map(\.exerciseID), limit: 4).joined(separator: " · "))
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(PX.textSecondary)
+                        .foregroundStyle(PX.textPrimary.opacity(0.85))
                     Spacer()
                     Text("\(day.items.count) Übungen")
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(PX.textSecondary)
+                        .foregroundStyle(PX.textPrimary.opacity(0.85))
                 }
                 .padding(14)
             }
         }
-        .frame(height: 170)
+        .frame(height: 190)
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(PX.stroke, lineWidth: 0.75))
     }

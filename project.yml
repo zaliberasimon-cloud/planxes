@@ -7,15 +7,15 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.2.0"
-    CURRENT_PROJECT_VERSION: "2"
+    MARKETING_VERSION: "0.3.0"
+    CURRENT_PROJECT_VERSION: "3"
     CODE_SIGN_STYLE: Automatic
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   Planxes:
     type: application
     platform: iOS
-    sources: [App, Shared, Domain, Data, DesignSystem, Features, Platform]
+    sources: [App, Shared, Domain, Data, DesignSystem, Features, Platform, Resources]
     info:
       path: App/Info.plist
       properties:
@@ -31,6 +31,7 @@ targets:
         NSHealthShareUsageDescription: Planxes liest Schritte, aktive Kalorien, Puls, Schlaf, Körpergewicht und Körperfett für dein Tagesziel und deinen Fortschritt.
         NSHealthUpdateUsageDescription: Planxes speichert deine Trainings und dein Protein in Apple Health.
         ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Planxes nutzt die Kamera, um dein Essen zu fotografieren und Barcodes zu scannen. Die Foto-Erkennung läuft nur auf deinem iPhone.
     entitlements:
       path: App/Planxes.entitlements
       properties:
