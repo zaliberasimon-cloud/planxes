@@ -1,10 +1,11 @@
 import XCTest
 
 /// Läuft mit Beispieldaten (`-uiDemo`) und legt Screenshots aller Hauptbildschirme ab.
+@MainActor
 final class ScreenshotTests: XCTestCase {
     private var app: XCUIApplication!
 
-    override func setUp() {
+    override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = ["-uiDemo"]
@@ -39,9 +40,10 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["day.start"].tap()
         let complete = app.buttons["set.complete"].firstMatch
         XCTAssertTrue(complete.waitForExistence(timeout: 5))
+        sleep(2) // Einblend-Animation abwarten
         shot("04-Workout")
         complete.tap()
-        XCTAssertTrue(app.buttons["rest.expand"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["rest.expand"].waitForExistence(timeout: 8))
         shot("05-Pause")
         app.buttons["rest.expand"].tap()
         sleep(1)

@@ -41,8 +41,7 @@ struct RootView: View {
 
     var body: some View {
         @Bindable var router = router
-        ZStack {
-            PXBackground()
+        VStack(spacing: 0) {
             Group {
                 switch router.tab {
                 case .home: HomeView()
@@ -53,8 +52,9 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            PXTabBar(selection: $router.tab)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { PXTabBar(selection: $router.tab) }
+        .background(PXBackground())
         .sheet(isPresented: $router.showProfile) { ProfileView() }
         .fullScreenCover(item: $router.workout) { session in
             WorkoutView(session: session)

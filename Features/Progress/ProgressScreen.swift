@@ -36,7 +36,7 @@ struct ProgressScreen: View {
                 weightChart
                 if health.isAvailable {
                     Button { Task { await importFromHealth() } } label: {
-                        Label(importMessage ?? "Gewicht und KÃ¶rperfett aus Apple Health Ã¼bernehmen", systemImage: "arrow.down.heart")
+                        Label(importMessage ?? "Gewicht und Körperfett aus Apple Health übernehmen", systemImage: "arrow.down.heart")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(PX.green)
                     }
@@ -59,7 +59,7 @@ struct ProgressScreen: View {
         return HStack(spacing: 0) {
             summaryValue("\(finishedInPeriod.count)", "Trainings")
             divider
-            summaryValue("\(sets)", "SÃ¤tze")
+            summaryValue("\(sets)", "Sätze")
             divider
             summaryValue(volume >= 1000 ? "\((volume / 1000).formatted(.number.precision(.fractionLength(1)))) t" : "\(Int(volume)) kg", "Volumen")
         }
@@ -80,9 +80,9 @@ struct ProgressScreen: View {
 
     private var metricTiles: some View {
         HStack(spacing: 0) {
-            metricTile(icon: "scalemass", title: "KÃ¶rpergewicht", points: series(\.weightKg), unit: "kg", lowerIsGood: nil)
+            metricTile(icon: "scalemass", title: "Körpergewicht", points: series(\.weightKg), unit: "kg", lowerIsGood: nil)
             divider
-            metricTile(icon: "percent", title: "KÃ¶rperfett", points: series(\.bodyFatPct), unit: "%", lowerIsGood: true)
+            metricTile(icon: "percent", title: "Körperfett", points: series(\.bodyFatPct), unit: "%", lowerIsGood: true)
             divider
             metricTile(icon: "figure.strengthtraining.traditional", title: "Muskelmasse", points: series(\.muscleKg), unit: "kg", lowerIsGood: false)
         }
@@ -98,7 +98,7 @@ struct ProgressScreen: View {
                 Text(title).font(.system(size: 11)).foregroundStyle(PX.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
             }
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(last.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "â€“")
+                Text(last.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "–")
                     .font(PXFont.number(21))
                     .foregroundStyle(PX.textPrimary)
                 Text(unit).font(.system(size: 12)).foregroundStyle(PX.textSecondary)
@@ -110,7 +110,7 @@ struct ProgressScreen: View {
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(good == nil ? PX.ice : (good! ? PX.check : PX.cherryText))
             } else {
-                Text(points.isEmpty ? "Keine Daten" : "unverÃ¤ndert").font(.system(size: 11)).foregroundStyle(PX.textTertiary)
+                Text(points.isEmpty ? "Keine Daten" : "unverändert").font(.system(size: 11)).foregroundStyle(PX.textTertiary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -127,7 +127,7 @@ struct ProgressScreen: View {
         return VStack(alignment: .leading, spacing: 12) {
             Text("Gewichtsverlauf").font(.system(size: 16, weight: .semibold)).foregroundStyle(PX.textPrimary)
             if points.count < 2 {
-                Text("Mindestens zwei Messungen nÃ¶tig. Tippe oben auf + oder Ã¼bernimm Werte aus Apple Health.")
+                Text("Mindestens zwei Messungen nötig. Tippe oben auf + oder übernimm Werte aus Apple Health.")
                     .font(.system(size: 13)).foregroundStyle(PX.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 120, alignment: .center)
                     .multilineTextAlignment(.center)
@@ -189,14 +189,14 @@ struct ProgressScreen: View {
         let bars = grouped.map { WeekBar(week: $0.key, sets: $0.value.flatMap(\.exercises).flatMap(\.sets).filter(\.isCompleted).count) }
             .sorted { $0.week < $1.week }
         return VStack(alignment: .leading, spacing: 12) {
-            Text("SÃ¤tze pro Woche").font(.system(size: 16, weight: .semibold)).foregroundStyle(PX.textPrimary)
+            Text("Sätze pro Woche").font(.system(size: 16, weight: .semibold)).foregroundStyle(PX.textPrimary)
             if bars.isEmpty {
                 Text("Noch kein abgeschlossenes Training im Zeitraum.")
                     .font(.system(size: 13)).foregroundStyle(PX.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 60)
             } else {
                 Chart(bars) { bar in
-                    BarMark(x: .value("Woche", bar.week, unit: .weekOfYear), y: .value("SÃ¤tze", bar.sets))
+                    BarMark(x: .value("Woche", bar.week, unit: .weekOfYear), y: .value("Sätze", bar.sets))
                         .foregroundStyle(LinearGradient(colors: [PX.ice, PX.iceDeep], startPoint: .top, endPoint: .bottom))
                         .cornerRadius(5)
                 }
@@ -225,7 +225,7 @@ struct ProgressScreen: View {
             added += 1
         }
         try? context.save()
-        importMessage = added == 0 ? "Keine neuen Werte in Apple Health" : "\(added) Werte Ã¼bernommen"
+        importMessage = added == 0 ? "Keine neuen Werte in Apple Health" : "\(added) Werte übernommen"
     }
 }
 
@@ -249,8 +249,8 @@ struct AddMeasurementView: View {
             }
             VStack(spacing: 12) {
                 DatePicker("Datum", selection: $date, in: ...Date.now)
-                row("KÃ¶rpergewicht", $weight, "kg")
-                row("KÃ¶rperfett", $fat, "%")
+                row("Körpergewicht", $weight, "kg")
+                row("Körperfett", $fat, "%")
                 row("Muskelmasse", $muscle, "kg")
                 Text("Leere Felder werden nicht gespeichert.").font(.footnote).foregroundStyle(PX.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -52,7 +52,7 @@ struct WorkoutView: View {
             }
             Button("Weiter trainieren", role: .cancel) {}
         } message: {
-            Text("Nicht abgeschlossene SÃ¤tze werden nicht gespeichert.")
+            Text("Nicht abgeschlossene Sätze werden nicht gespeichert.")
         }
     }
 
@@ -83,7 +83,7 @@ struct WorkoutView: View {
     private var completedSets: Int { session.exercises.reduce(0) { $0 + $1.sets.filter(\.isCompleted).count } }
 }
 
-// MARK: - Ãœbungskarte
+// MARK: - Übungskarte
 
 struct ExerciseCard: View {
     @Bindable var exercise: SessionExercise
@@ -114,7 +114,7 @@ struct ExerciseCard: View {
             }
 
             if !previous.isEmpty {
-                Label("Letztes Mal: " + previous.map(describe).joined(separator: " Â· "), systemImage: "clock.arrow.circlepath")
+                Label("Letztes Mal: " + previous.map(describe).joined(separator: " · "), systemImage: "clock.arrow.circlepath")
                     .font(.system(size: 12))
                     .foregroundStyle(PX.ice)
                     .lineLimit(2)
@@ -152,13 +152,13 @@ struct ExerciseCard: View {
     private func describe(_ set: SetLog) -> String {
         switch exercise.profile {
         case .hold, .holdPerSide: return "\(Int(set.seconds ?? 0)) s"
-        case .jump: return "\(set.reps ?? 0)Ã—" + (set.distanceCm.map { " \(Int($0)) cm" } ?? "")
+        case .jump: return "\(set.reps ?? 0)×" + (set.distanceCm.map { " \(Int($0)) cm" } ?? "")
         case .weightReps, .repsPerSide:
-            return "\((set.weightKg ?? 0).formatted(.number.precision(.fractionLength(0...1)))) kg Ã— \(set.reps ?? 0)"
+            return "\((set.weightKg ?? 0).formatted(.number.precision(.fractionLength(0...1)))) kg × \(set.reps ?? 0)"
         case .bodyweightReps:
             let extra = (set.addedWeightKg ?? 0) > 0 ? " +\((set.addedWeightKg ?? 0).formatted()) kg" : ""
             return "\(set.reps ?? 0)\(extra)"
-        case .warmup: return "âœ“"
+        case .warmup: return "✓"
         }
     }
 }
@@ -184,7 +184,7 @@ struct SetRow: View {
             if exercise.profile != .warmup {
                 Menu {
                     Picker("RIR", selection: $set.rir) {
-                        Text("â€“").tag(Int?.none)
+                        Text("–").tag(Int?.none)
                         ForEach(0..<6) { value in Text("RIR \(value)").tag(Int?.some(value)) }
                     }
                 } label: {
@@ -219,10 +219,10 @@ struct SetRow: View {
             NumberField(value: $set.seconds, placeholder: previous?.seconds, unit: exercise.profile == .holdPerSide ? "s/Seite" : "s", integer: true)
             Spacer(minLength: 0)
         case .jump:
-            NumberField(value: intBinding(\.reps), placeholder: previous?.reps.map(Double.init), unit: "SprÃ¼nge", integer: true)
+            NumberField(value: intBinding(\.reps), placeholder: previous?.reps.map(Double.init), unit: "Sprünge", integer: true)
             NumberField(value: $set.distanceCm, placeholder: previous?.distanceCm, unit: "cm", integer: true)
         case .warmup:
-            Text("AufwÃ¤rmen").font(.system(size: 14)).foregroundStyle(PX.textSecondary)
+            Text("Aufwärmen").font(.system(size: 14)).foregroundStyle(PX.textSecondary)
             Spacer()
         }
     }
@@ -237,7 +237,7 @@ struct SetRow: View {
     private func complete() {
         let completing = !set.isCompleted
         if completing {
-            // Leere Felder mit dem Vorschlag (letztes Mal) fÃ¼llen.
+            // Leere Felder mit dem Vorschlag (letztes Mal) füllen.
             if set.weightKg == nil { set.weightKg = previous?.weightKg }
             if set.reps == nil { set.reps = previous?.reps ?? exercise.targetMax }
             if set.seconds == nil, exercise.profile.usesSeconds { set.seconds = previous?.seconds ?? exercise.targetMax.map(Double.init) }
@@ -268,7 +268,7 @@ struct NumberField: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            TextField(placeholder.map(format) ?? "â€“", text: $text)
+            TextField(placeholder.map(format) ?? "–", text: $text)
                 .keyboardType(integer ? .numberPad : .decimalPad)
                 .focused($focused)
                 .multilineTextAlignment(.trailing)
