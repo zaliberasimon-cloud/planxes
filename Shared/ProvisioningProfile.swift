@@ -5,9 +5,11 @@ struct ProvisioningInfo: Equatable, Sendable {
     let teamName: String?
     let expirationDate: Date?
     let entitlementKeys: [String]
+    /// Tatsächlich zugewiesene App Groups (Signier-Werkzeuge hängen oft die Team-ID an).
+    var appGroups: [String] = []
 }
 
-/// Liest das eingebettete Provisioning-Profil (von Sideloadly erzeugt).
+/// Liest das eingebettete Provisioning-Profil (vom Signier-Werkzeug erzeugt).
 /// Daraus kennt die App ihr eigenes Ablaufdatum und die tatsächlich erteilten Berechtigungen.
 enum ProvisioningProfile {
     static func parse(_ data: Data) -> ProvisioningInfo? {
@@ -27,7 +29,8 @@ enum ProvisioningProfile {
             name: dict["Name"] as? String,
             teamName: dict["TeamName"] as? String,
             expirationDate: dict["ExpirationDate"] as? Date,
-            entitlementKeys: entitlements.keys.sorted()
+            entitlementKeys: entitlements.keys.sorted(),
+            appGroups: entitlements["com.apple.security.application-groups"] as? [String] ?? []
         )
     }
 
@@ -38,4 +41,18 @@ enum ProvisioningProfile {
         else { return nil }
         return parse(data)
     }
+}
+
+/// Gemeinsamer Speicher von App und Widget. Der echte Bezeichner hängt vom Signier-Werkzeug ab
+/// (Sideloadly: unverändert, Impactor: `group.com.planxes.app.<TEAMID>`), daher aus dem Profil lesen.
+enum AppGroup {
+    static let base = "group.com.planxes.app"
+
+    static func resolve(from groups: [String]) -> String {
+        groups.first { $0 == base }
+            ?? groups.first { $0.hasPrefix(base + ".") && !$0.dropFirst(base.count + 1).contains(".") }
+            ?? base
+    }
+
+    static let identifier: String = resolve(from: ProvisioningProfile.current()?.appGroups ?? [])
 }

@@ -17,7 +17,7 @@ enum CheckState: Equatable {
 @Observable
 final class SpikeChecks {
     static let shared = SpikeChecks()
-    static let appGroupID = "group.com.planxes.app"
+    static var appGroupID: String { AppGroup.identifier }
 
     var liveActivity: CheckState = .idle
     var notification: CheckState = .idle

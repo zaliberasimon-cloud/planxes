@@ -27,6 +27,19 @@ struct ProvisioningProfileTests {
         #expect(info.teamName == "Simon")
         #expect(info.expirationDate == ISO8601DateFormatter().date(from: "2026-12-19T10:00:00Z"))
         #expect(info.entitlementKeys == ["com.apple.developer.healthkit", "com.apple.security.application-groups"])
+        #expect(info.appGroups == ["group.com.planxes.app"])
+    }
+
+    @Test func resolvesAppGroupForEachSigningTool() {
+        // Sideloadly: unverändert
+        #expect(AppGroup.resolve(from: ["group.com.planxes.app"]) == "group.com.planxes.app")
+        // Impactor: Team-ID angehängt, dazu eine Standardgruppe pro Bundle
+        #expect(AppGroup.resolve(from: ["group.com.planxes.app.SH6LKL8924", "group.com.planxes.app.widgets.SH6LKL8924"])
+                == "group.com.planxes.app.SH6LKL8924")
+        #expect(AppGroup.resolve(from: ["group.com.planxes.app.widgets.SH6LKL8924", "group.com.planxes.app.SH6LKL8924"])
+                == "group.com.planxes.app.SH6LKL8924")
+        // Kein Profil (Simulator)
+        #expect(AppGroup.resolve(from: []) == "group.com.planxes.app")
     }
 
     @Test func returnsNilForGarbage() {
