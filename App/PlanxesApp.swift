@@ -4,16 +4,30 @@ import UserNotifications
 
 @main
 struct PlanxesApp: App {
+    private let container: ModelContainer
+    @State private var router = AppRouter()
+
     init() {
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
+        let demo = ProcessInfo.processInfo.arguments.contains("-uiDemo")
+        do {
+            container = try PlanxesStore.makeContainer(inMemory: demo)
+        } catch {
+            fatalError("Datenspeicher konnte nicht geöffnet werden: \(error)")
+        }
+        if demo {
+            MainActor.assumeIsolated { DemoData.seed(container.mainContext) }
+        }
     }
 
     var body: some Scene {
         WindowGroup {
-            SpikeView()
+            RootView()
+                .environment(router)
                 .preferredColorScheme(.dark)
+                .tint(PX.green)
         }
-        .modelContainer(for: LaunchRecord.self)
+        .modelContainer(container)
     }
 }
 
@@ -26,17 +40,5 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate, @u
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         [.banner, .sound, .list]
-    }
-}
-
-/// Durchstich: Jeder App-Start wird gespeichert, um Datenerhalt nach Neuinstallation zu prüfen.
-@Model
-final class LaunchRecord {
-    var date: Date
-    var appVersion: String
-
-    init(date: Date, appVersion: String) {
-        self.date = date
-        self.appVersion = appVersion
     }
 }

@@ -1,0 +1,70 @@
+import XCTest
+
+/// Läuft mit Beispieldaten (`-uiDemo`) und legt Screenshots aller Hauptbildschirme ab.
+final class ScreenshotTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["-uiDemo"]
+        app.launch()
+    }
+
+    private func shot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func tab(_ id: String) {
+        let button = app.buttons["tab.\(id)"]
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        button.tap()
+    }
+
+    func testMainScreens() {
+        XCTAssertTrue(app.staticTexts["PLANXES"].waitForExistence(timeout: 15))
+        shot("01-Home")
+
+        tab("training")
+        XCTAssertTrue(app.staticTexts["Wochenplan".uppercased()].waitForExistence(timeout: 5))
+        shot("02-Training")
+
+        app.buttons["day.1"].tap()
+        XCTAssertTrue(app.buttons["day.start"].waitForExistence(timeout: 5))
+        shot("03-Tag")
+
+        app.buttons["day.start"].tap()
+        let complete = app.buttons["set.complete"].firstMatch
+        XCTAssertTrue(complete.waitForExistence(timeout: 5))
+        shot("04-Workout")
+        complete.tap()
+        XCTAssertTrue(app.buttons["rest.expand"].waitForExistence(timeout: 5))
+        shot("05-Pause")
+        app.buttons["rest.expand"].tap()
+        sleep(1)
+        shot("06-Pause-gross")
+    }
+
+    func testOtherTabs() {
+        XCTAssertTrue(app.staticTexts["PLANXES"].waitForExistence(timeout: 15))
+        tab("progress")
+        XCTAssertTrue(app.staticTexts["Gewichtsverlauf"].waitForExistence(timeout: 5))
+        shot("07-Progress")
+
+        tab("nutrition")
+        XCTAssertTrue(app.buttons["food.add"].waitForExistence(timeout: 5))
+        shot("08-Ernaehrung")
+
+        tab("skills")
+        XCTAssertTrue(app.staticTexts["Planche"].waitForExistence(timeout: 5))
+        shot("09-Skills")
+
+        tab("home")
+        app.buttons["avatar"].tap()
+        XCTAssertTrue(app.staticTexts["Tagesziele"].waitForExistence(timeout: 5))
+        shot("10-Profil")
+    }
+}

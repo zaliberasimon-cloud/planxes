@@ -32,4 +32,17 @@ enum PX {
 
     static let cherry = Color(hex: 0xC8102E)
     static let cherryText = Color(hex: 0xE2475E)
+
+    // v2 – nach Nutzer-Referenz (dunkles Grün, Mint-Ring, Kirschrot-Aktion)
+    static let canvas = Color(hex: 0x070909)
+    static let card = Color(hex: 0x0E1312)
+    static let cardTint = Color(hex: 0x10201A)
+    static let stroke = Color(hex: 0x1D2824)
+    static let segment = Color(hex: 0x0E4A33)
+    static let check = Color(hex: 0x3FBF7F)
+    static let mint = Color(hex: 0x6FE0BE)
+    static let teal = Color(hex: 0x3BB8C4)
+    static let ringTrack = Color(hex: 0x14302B)
+    static let cherryBright = Color(hex: 0xA3172F)
+    static let cherryDeep = Color(hex: 0x5E0A17)
 }

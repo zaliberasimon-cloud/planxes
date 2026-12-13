@@ -7,7 +7,57 @@ enum SchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
 
     static var models: [any PersistentModel.Type] {
-        [PlanDay.self, PlanItem.self, WorkoutSession.self, SessionExercise.self, SetLog.self]
+        [PlanDay.self, PlanItem.self, WorkoutSession.self, SessionExercise.self, SetLog.self,
+         BodyMetric.self, WaterLog.self, FoodLog.self]
+    }
+
+    // MARK: Körper & Ernährung
+
+    @Model
+    final class BodyMetric {
+        var date: Date
+        var weightKg: Double?
+        var bodyFatPct: Double?
+        var muscleKg: Double?
+        /// "manual" oder "health".
+        var source: String
+
+        init(date: Date, weightKg: Double? = nil, bodyFatPct: Double? = nil, muscleKg: Double? = nil, source: String = "manual") {
+            self.date = date
+            self.weightKg = weightKg
+            self.bodyFatPct = bodyFatPct
+            self.muscleKg = muscleKg
+            self.source = source
+        }
+    }
+
+    @Model
+    final class WaterLog {
+        var date: Date
+        var ml: Int
+
+        init(date: Date, ml: Int) {
+            self.date = date
+            self.ml = ml
+        }
+    }
+
+    @Model
+    final class FoodLog {
+        var date: Date
+        var name: String
+        var proteinG: Double
+        var kcal: Double?
+        /// Geschätzte Werte werden in der App gekennzeichnet.
+        var isEstimate: Bool
+
+        init(date: Date, name: String, proteinG: Double, kcal: Double?, isEstimate: Bool) {
+            self.date = date
+            self.name = name
+            self.proteinG = proteinG
+            self.kcal = kcal
+            self.isEstimate = isEstimate
+        }
     }
 
     // MARK: Plan (veränderbar, wirkt nur nach vorn)
@@ -17,6 +67,7 @@ enum SchemaV1: VersionedSchema {
         /// 1 = Montag … 7 = Sonntag.
         @Attribute(.unique) var weekday: Int
         var title: String
+        var note: String?
         @Relationship(deleteRule: .cascade, inverse: \PlanItem.day) var items: [PlanItem] = []
 
         init(weekday: Int, title: String) {
@@ -167,6 +218,9 @@ typealias PlanItem = SchemaV1.PlanItem
 typealias WorkoutSession = SchemaV1.WorkoutSession
 typealias SessionExercise = SchemaV1.SessionExercise
 typealias SetLog = SchemaV1.SetLog
+typealias BodyMetric = SchemaV1.BodyMetric
+typealias WaterLog = SchemaV1.WaterLog
+typealias FoodLog = SchemaV1.FoodLog
 
 enum PlanxesMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] { [SchemaV1.self] }

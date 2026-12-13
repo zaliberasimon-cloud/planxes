@@ -7,15 +7,15 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "2"
     CODE_SIGN_STYLE: Automatic
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   Planxes:
     type: application
     platform: iOS
-    sources: [App, Shared, Domain, Data]
+    sources: [App, Shared, Domain, Data, DesignSystem, Features, Platform]
     info:
       path: App/Info.plist
       properties:
@@ -28,7 +28,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIUserInterfaceStyle: Dark
         NSSupportsLiveActivities: true
-        NSHealthShareUsageDescription: Planxes liest dein Körpergewicht, um relative Kraft und dein Proteinziel zu berechnen.
+        NSHealthShareUsageDescription: Planxes liest Schritte, aktive Kalorien, Puls, Schlaf, Körpergewicht und Körperfett für dein Tagesziel und deinen Fortschritt.
         NSHealthUpdateUsageDescription: Planxes speichert deine Trainings und dein Protein in Apple Health.
         ITSAppUsesNonExemptEncryption: false
     entitlements:

@@ -4,18 +4,14 @@ import UniformTypeIdentifiers
 
 /// Durchstich-Bildschirm: jede Karte prüft eine echte Plattformfunktion auf dem iPhone.
 struct SpikeView: View {
-    @Environment(\.modelContext) private var context
-    @Query(sort: \LaunchRecord.date) private var launches: [LaunchRecord]
     @State private var checks = SpikeChecks.shared
     @State private var showFolderPicker = false
-    @State private var didRecordLaunch = false
     private let profile = ProvisioningProfile.current()
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 header
-                persistenceCard
                 signatureCard
                 CheckCard(icon: "timer", title: "Pausentimer 90 s", detail: "Live Activity, Dynamic Island und Signal am Ende.", state: checks.liveActivity) {
                     ActionButton("Starten", primary: true) { Task { await checks.startRestTimer() } }
@@ -46,36 +42,25 @@ struct SpikeView: View {
             }
             .padding(16)
         }
-        .background(PX.background.ignoresSafeArea())
+        .background(PXBackground())
         .fileImporter(isPresented: $showFolderPicker, allowedContentTypes: [.folder]) { result in
             switch result {
             case .success(let url): checks.chooseBackupFolder(url)
             case .failure(let error): checks.backup = .failed(error.localizedDescription)
             }
         }
-        .task { recordLaunch() }
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Planxes")
+            Text("Systemcheck")
                 .font(.system(size: 34, weight: .bold))
                 .foregroundStyle(PX.textPrimary)
-            Text("Technischer Durchstich · \(appVersion)")
+            Text("Plattformfunktionen auf dem iPhone prüfen · \(appVersion)")
                 .font(.subheadline)
                 .foregroundStyle(PX.textSecondary)
         }
         .padding(.bottom, 8)
-    }
-
-    private var persistenceCard: some View {
-        let first = launches.first?.date.formatted(date: .abbreviated, time: .shortened) ?? "–"
-        return CheckCard(
-            icon: "cylinder.split.1x2",
-            title: "Datenspeicherung",
-            detail: "Starts gespeichert: \(launches.count). Erster Start: \(first). Nach Neuinstallation muss die Zahl weiter steigen.",
-            state: launches.isEmpty ? .idle : .ok("SwiftData speichert lokal.")
-        ) { EmptyView() }
     }
 
     private var signatureCard: some View {
@@ -107,13 +92,6 @@ struct SpikeView: View {
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String ?? "?"
         return "v\(version) (\(build))"
-    }
-
-    private func recordLaunch() {
-        guard !didRecordLaunch else { return }
-        didRecordLaunch = true
-        context.insert(LaunchRecord(date: .now, appVersion: appVersion))
-        try? context.save()
     }
 
     private static func shortName(_ key: String) -> String {
