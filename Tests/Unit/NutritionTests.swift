@@ -12,13 +12,16 @@ struct FoodParserTests {
         #expect(result[1].grams == 150)
         #expect(result[2].item?.id == "egg")
         #expect(result[2].grams == 120)
-        #expect(result.allSatisfy { !$0.assumedPortion })
+        let noneAssumed = result.allSatisfy { !$0.assumedPortion }
+        #expect(noneAssumed)
     }
 
     @Test func assumesPortionWithoutQuantity() {
         let result = FoodTextParser.parse("Haferflocken mit Banane")
-        #expect(result.map(\.item?.id) == ["oats", "banana"])
-        #expect(result.allSatisfy(\.assumedPortion))
+        let ids = result.map { $0.item?.id }
+        let allAssumed = result.allSatisfy { $0.assumedPortion }
+        #expect(ids == ["oats", "banana"])
+        #expect(allAssumed)
         #expect(result[0].grams == 60)
     }
 
@@ -35,8 +38,8 @@ struct FoodParserTests {
         #expect(result.nutrients == .zero)
     }
 
-    @Test func nutrientsScaleWithGrams() {
-        let chicken = try! #require(FoodDatabase.item("chicken_breast"))
+    @Test func nutrientsScaleWithGrams() throws {
+        let chicken = try #require(FoodDatabase.item("chicken_breast"))
         let n = chicken.nutrients(grams: 200)
         #expect(n.protein == 62)
         #expect(n.kcal == 330)
@@ -74,15 +77,18 @@ struct SupplementScheduleTests {
             .init(id: b, name: "Koffein", times: [480], weekdays: [1, 3, 5]),
         ])
         #expect(slots.count == 7)
-        #expect(slots.first { $0.weekday == 1 }?.names == ["Kreatin", "Koffein"].sorted())
-        #expect(slots.first { $0.weekday == 2 }?.names == ["Kreatin"])
+        let monday = slots.first { $0.weekday == 1 }?.names
+        let tuesday = slots.first { $0.weekday == 2 }?.names
+        #expect(monday == ["Koffein", "Kreatin"])
+        #expect(tuesday == ["Kreatin"])
     }
 
     @Test func staysWellBelowIOSLimit() {
         let entries = (0..<8).map { i in
             SupplementPlanEntry(id: UUID(), name: "S\(i)", times: [420 + i * 60, 1200], weekdays: Array(1...7))
         }
-        #expect(SupplementSchedule.slots(for: entries).count <= 9)
+        let count = SupplementSchedule.slots(for: entries).count
+        #expect(count <= 9)
         #expect(SupplementSchedule.timeLabel(485) == "08:05")
     }
 }

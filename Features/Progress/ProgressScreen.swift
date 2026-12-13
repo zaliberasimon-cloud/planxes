@@ -81,23 +81,22 @@ struct ProgressScreen: View {
 
     private var metricTiles: some View {
         HStack(spacing: 0) {
-            metricTile(icon: "scalemass", title: "Körpergewicht", points: series(\.weightKg), unit: "kg", lowerIsGood: nil)
+            metricTile(icon: "scalemass", tint: PX.green, title: "Körpergewicht", points: series(\.weightKg), unit: "kg", lowerIsGood: nil)
             divider
-            metricTile(icon: "percent", title: "Körperfett", points: series(\.bodyFatPct), unit: "%", lowerIsGood: true)
+            metricTile(icon: "drop.halffull", tint: PX.ice, title: "Körperfett", points: series(\.bodyFatPct), unit: "%", lowerIsGood: true)
             divider
-            metricTile(icon: "figure.strengthtraining.traditional", title: "Muskelmasse", points: series(\.muscleKg), unit: "kg", lowerIsGood: false)
+            metricTile(icon: "figure.arms.open", tint: PX.cherryText, title: "Muskelmasse", points: series(\.muscleKg), unit: "kg", lowerIsGood: false)
         }
         .pxCard(padding: 12, radius: 20)
     }
 
-    private func metricTile(icon: String, title: String, points: [MetricPoint], unit: String, lowerIsGood: Bool?) -> some View {
+    private func metricTile(icon: String, tint: Color, title: String, points: [MetricPoint], unit: String, lowerIsGood: Bool?) -> some View {
         let last = points.last?.value
         let delta = Trend.delta(points)
-        return VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 5) {
-                Image(systemName: icon).font(.system(size: 12)).foregroundStyle(PX.green)
-                Text(title).font(.system(size: 11)).foregroundStyle(PX.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
-            }
+        return HStack(alignment: .top, spacing: 7) {
+            Image(systemName: icon).font(.system(size: 17, weight: .regular)).foregroundStyle(tint).padding(.top, 2)
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title).font(.system(size: 11)).foregroundStyle(PX.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(last.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "–")
                     .font(PXFont.number(21))
@@ -113,6 +112,7 @@ struct ProgressScreen: View {
             } else {
                 Text(points.isEmpty ? "Keine Daten" : "unverändert").font(.system(size: 11)).foregroundStyle(PX.textTertiary)
             }
+        }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 6)
@@ -148,6 +148,9 @@ struct ProgressScreen: View {
                             .symbolSize(point.id == points.last?.id ? 80 : 22)
                     }
                     if let last = points.last {
+                        RuleMark(x: .value("Datum", last.date), yStart: .value("Basis", low), yEnd: .value("Gewicht", last.value))
+                            .foregroundStyle(PX.textTertiary.opacity(0.5))
+                            .lineStyle(StrokeStyle(lineWidth: 1))
                         PointMark(x: .value("Datum", last.date), y: .value("Gewicht", last.value))
                             .foregroundStyle(.white)
                             .symbolSize(70)
@@ -156,8 +159,8 @@ struct ProgressScreen: View {
                                     .font(PXFont.number(13))
                                     .foregroundStyle(PX.textPrimary)
                                     .padding(.horizontal, 9).padding(.vertical, 5)
-                                    .background(PX.elevated, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(PX.stroke, lineWidth: 0.75))
+                                    .background(PX.cardTint, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(PX.green.opacity(0.45), lineWidth: 0.75))
                             }
                     }
                 }
